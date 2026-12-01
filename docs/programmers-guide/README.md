@@ -1,6 +1,6 @@
 # Programmer's Guide — .NET 10 Starter Suite
 
-This guide covers the four production-shaped starters built in this workspace:
+This guide covers the five production-shaped starters built in this workspace:
 
 | # | Project | Path | What it is |
 |---|---|---|---|
@@ -8,8 +8,9 @@ This guide covers the four production-shaped starters built in this workspace:
 | 2 | **RagStarter** | `D:\RagStarter` | Local-first RAG chat over your documents: `Microsoft.Extensions.AI`, Ollama, SSE streaming, Blazor UI |
 | 3 | **BlockchainStarter** | `D:\BlockchainStarter` | Blockchain node from scratch: SHA-256, Merkle SPV proofs, ECDSA P-256, PoW mining, Blazor explorer |
 | 4 | **McpStarter** | `D:\McpStarter` | MCP server (stdio + Streamable HTTP) exposing tools, resources and prompts to AI clients |
+| 5 | **TunnelStarter** | `D:\TunnelStarter` | Self-hosted HTTP tunnel (`ngrok` alternative): WebSocket relay, CLI agent, traffic inspector & replay studio |
 
-They deliberately share the **same architecture and conventions**, so learning one teaches you the other three.
+They deliberately share the **same architecture and conventions**, so learning one teaches you the other four.
 
 ---
 
@@ -28,18 +29,21 @@ Must an AI client (Claude, Copilot, Cursor) call your data or actions?
 Do you need a verifiable, append-only ledger or cryptographic integrity?
   └─ yes ──► BlockchainStarter          (crypto / ledger / audit-trail style)
 
+Do you need to expose local HTTP services, inspect webhooks, or replay traffic?
+  └─ yes ──► TunnelStarter              (WebSocket relay + CLI agent + replay UI)
+
 Otherwise ──► start from MicroserviceStarter and delete the Products slice.
 ```
 
-| | MicroserviceStarter | RagStarter | BlockchainStarter | McpStarter |
-|---|---|---|---|---|
-| Projects | 8 | 9 | 9 | 8 |
-| Databases | PostgreSQL | SQLite | SQLite | SQLite |
-| External infra | Postgres, RabbitMQ, Redis, Docker | none (Ollama optional) | none | none |
-| Tests | 12 (needs Docker for integration) | 24 (no Docker) | 16 (no Docker) | 20 (no Docker) |
-| API port | Kestrel default (`:5000`) | `:5080` | `:5090` | `:5095` (`/mcp`) |
-| UI | none | Blazor `:5081` | Blazor `:5091` | none |
-| Migrations included | ❌ (generate first) | ✅ | ✅ | ✅ |
+| | MicroserviceStarter | RagStarter | BlockchainStarter | McpStarter | TunnelStarter |
+|---|---|---|---|---|---|
+| Projects | 8 | 9 | 9 | 8 | 10 |
+| Databases | PostgreSQL | SQLite | SQLite | SQLite | SQLite |
+| External infra | Postgres, RabbitMQ, Redis, Docker | none (Ollama optional) | none | none | none |
+| Tests | 12 (needs Docker for integration) | 24 (no Docker) | 16 (no Docker) | 20 (no Docker) | 18 (no Docker) |
+| API port | Kestrel default (`:5000`) | `:5080` | `:5090` | `:5095` (`/mcp`) | `:5098` |
+| UI | none | Blazor `:5081` | Blazor `:5091` | none | Blazor `:5099` |
+| Migrations included | ❌ (generate first) | ✅ | ✅ | ✅ | ✅ |
 
 `McpStarter` is the only one that talks to an **AI client** rather than serving humans
 directly; its "UI" is Claude Desktop / VS Code.
@@ -238,3 +242,4 @@ multi-node consensus test in BlockchainStarter.
 - [`02-rag-starter.md`](02-rag-starter.md)
 - [`03-blockchain-starter.md`](03-blockchain-starter.md)
 - [`04-mcp-starter.md`](04-mcp-starter.md)
+- [`05-tunnel-starter.md`](05-tunnel-starter.md)
