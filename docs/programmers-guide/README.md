@@ -1,14 +1,15 @@
 # Programmer's Guide — .NET 10 Starter Suite
 
-This guide covers the three production-shaped starters built in this workspace:
+This guide covers the four production-shaped starters built in this workspace:
 
 | # | Project | Path | What it is |
 |---|---|---|---|
 | 1 | **MicroserviceStarter** | `D:\MicroserviceStarter` | Clean-architecture microservice: CQRS, EF Core + PostgreSQL, MassTransit/RabbitMQ, transactional outbox, gRPC, K8s |
 | 2 | **RagStarter** | `D:\RagStarter` | Local-first RAG chat over your documents: `Microsoft.Extensions.AI`, Ollama, SSE streaming, Blazor UI |
 | 3 | **BlockchainStarter** | `D:\BlockchainStarter` | Blockchain node from scratch: SHA-256, Merkle SPV proofs, ECDSA P-256, PoW mining, Blazor explorer |
+| 4 | **McpStarter** | `D:\McpStarter` | MCP server (stdio + Streamable HTTP) exposing tools, resources and prompts to AI clients |
 
-They deliberately share the **same architecture and conventions**, so learning one teaches you the other two.
+They deliberately share the **same architecture and conventions**, so learning one teaches you the other three.
 
 ---
 
@@ -21,27 +22,33 @@ Do you need message brokers, a database, gRPC, and deployment manifests?
 Does the app need an LLM, embeddings, document ingestion, or streaming answers?
   └─ yes ──► RagStarter                 (AI / RAG product)
 
+Must an AI client (Claude, Copilot, Cursor) call your data or actions?
+  └─ yes ──► McpStarter                 (MCP server, stdio + HTTP)
+
 Do you need a verifiable, append-only ledger or cryptographic integrity?
   └─ yes ──► BlockchainStarter          (crypto / ledger / audit-trail style)
 
 Otherwise ──► start from MicroserviceStarter and delete the Products slice.
 ```
 
-| | MicroserviceStarter | RagStarter | BlockchainStarter |
-|---|---|---|---|
-| Projects | 8 | 9 | 9 |
-| Databases | PostgreSQL | SQLite | SQLite |
-| External infra | Postgres, RabbitMQ, Redis, Docker | none (Ollama optional) | none |
-| Tests | 12 (needs Docker for integration) | 24 (no Docker) | 16 (no Docker) |
-| API port | Kestrel default (`:5000`) | `:5080` | `:5090` |
-| UI | none | Blazor `:5081` | Blazor `:5091` |
-| Migrations included | ❌ (generate first) | ✅ | ✅ |
+| | MicroserviceStarter | RagStarter | BlockchainStarter | McpStarter |
+|---|---|---|---|---|
+| Projects | 8 | 9 | 9 | 8 |
+| Databases | PostgreSQL | SQLite | SQLite | SQLite |
+| External infra | Postgres, RabbitMQ, Redis, Docker | none (Ollama optional) | none | none |
+| Tests | 12 (needs Docker for integration) | 24 (no Docker) | 16 (no Docker) | 20 (no Docker) |
+| API port | Kestrel default (`:5000`) | `:5080` | `:5090` | `:5095` (`/mcp`) |
+| UI | none | Blazor `:5081` | Blazor `:5091` | none |
+| Migrations included | ❌ (generate first) | ✅ | ✅ | ✅ |
+
+`McpStarter` is the only one that talks to an **AI client** rather than serving humans
+directly; its "UI" is Claude Desktop / VS Code.
 
 ---
 
 ## 2. The shared architecture
 
-All three use the same five layers and the same dependency rule:
+All four use the same five layers and the same dependency rule:
 
 ```
 Web / Api  →  Infrastructure  →  Application  →  Domain  →  SharedKernel
@@ -156,13 +163,13 @@ EF Core 10 projects. RagStarter and BlockchainStarter ship a local manifest
     --project src/Infrastructure --startup-project src/Api --output-dir Database/Migrations
 ```
 
-**Packages:** all three use Central Package Management (`Directory.Packages.props`).
+**Packages:** all four use Central Package Management (`Directory.Packages.props`).
 Add a version there once, then reference it by name only. Never put a version in a
 `.csproj`.
 
 ---
 
-## 5. Recipe: add a new feature (works in all three)
+## 5. Recipe: add a new feature (works in all four)
 
 1. **Domain** — add the entity + a `XxxErrors` class (+ a domain event if other code cares).
 2. **Infrastructure** — add `IEntityTypeConfiguration<T>` in `Database/Configurations`
@@ -230,3 +237,4 @@ multi-node consensus test in BlockchainStarter.
 - [`01-microservice-starter.md`](01-microservice-starter.md)
 - [`02-rag-starter.md`](02-rag-starter.md)
 - [`03-blockchain-starter.md`](03-blockchain-starter.md)
+- [`04-mcp-starter.md`](04-mcp-starter.md)
